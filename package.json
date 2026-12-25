@@ -1,0 +1,21 @@
+{
+  "name": "my-agent",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/ai",
+    "packages/agent",
+    "packages/coding-agent"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "openai": "^7.82.1"
+  }
+}
