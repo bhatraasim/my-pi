@@ -1,4 +1,4 @@
-import { AgentOptions, readTool, runAgent } from "@my-agent/agent";
+import { AgentOptions, readTool, runAgent , editTool } from "@my-agent/agent";
 import { createOpenAICompat, type Message } from "@my-agent/ai";
 import { getProvider } from "@my-agent/ai"
 
@@ -32,7 +32,7 @@ export async function main(argv: string[]): Promise<void> {
     provider,
     system: "You are a helpful coding agent.  .",
     messages:messages,
-    tools: [readTool],
+    tools: [readTool , editTool],
     model: process.env.AGENT_MODEL ?? provider.defaultModel,
     onEvent(event) {
     if (event.type === "text") process.stdout.write(event.delta);
