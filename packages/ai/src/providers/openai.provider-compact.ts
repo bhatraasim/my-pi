@@ -67,7 +67,18 @@ export function createOpenAICompat(name: string, baseURL: string, apiKey: string
       }
       const content: ContentBlock[] = text ? [{ type: "text", text }] : [];
       for (const c of calls) {
-        if (c) content.push({ type: "toolCall", id: c.id, name: c.name, arguments: c.args ? JSON.parse(c.args) : {} });
+        // if the json is not correct still puch into the content but with the marker as bad arguemnts 
+        let args = {}
+        let error_message = ""
+
+        try {
+          if(c.args !== ""){
+            args = JSON.parse(c.args)
+          }
+        } catch (error:any) {
+          error_message = error.message
+        }
+        if (c) content.push({ type: "toolCall", id: c.id, name: c.name, arguments: c.args ? args : {}  , error_message:error_message});
       }
       if (content.some((b) => b.type === "toolCall")) stopReason = "toolUse";
       yield { type: "done", message: { role: "assistant", content, usage, stopReason } };

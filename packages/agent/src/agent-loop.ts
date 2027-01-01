@@ -29,9 +29,24 @@ export async function runAgent(opts: AgentOptions): Promise<void> {
   
   for(let turn=1; turn<=maxTurns; ++turn){
         let assistant:AssistantMessage|undefined
-        for await(const event of provider.stream({messages,model,system,tools})){
+
+        // this try is for if the api will send the error it will handel it 
+        try {
+          for await(const event of provider.stream({messages,model,system,tools})){
             if(event.type==="text_delta") onEvent({type:"text", delta:event.delta})
             else assistant = event.message
+        }
+        } catch (error:any) {
+          // if the error id tool_use_failed it wil retry it 
+          if(error.code === 'tool_use_failed' ) {
+            console.log("the model wrote a broken tool call, can retry")
+            continue
+          }
+
+          // other wise it will throw a error
+          
+          console.error("model requet failed ")
+          throw error
         }
         if(!assistant) throw new Error('assistant khali h ')
         push(assistant);
@@ -47,7 +62,12 @@ export async function runAgent(opts: AgentOptions): Promise<void> {
 
             try {
                 const tool=tools.find((t)=>t.name===call.name);
-                if(!tool) throw new Error(`unknown tool name ${tool}`)
+                if(!tool) throw new Error(`unknown tool name ${call.name}`)
+                  // here it will check if the tool aegs are worng if so it wil not exc it 
+                if(call.error_message ){
+                  // dont execute the tool send it back to the model 
+                  throw new Error (`Error ${call.error_message}`)
+                }
                 result = await tool.execute(call.arguments)
             } catch (e) {
                 result=`Error ${e instanceof Error?e.message:String(e)}`
