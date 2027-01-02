@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { Tool } from "./types.js";
+import { resolvePath } from "../utils/path-checks.ts";
 
 
 export const editTool: Tool = {
@@ -27,7 +27,7 @@ export const editTool: Tool = {
   },
   async execute(args) {
 
-    const content = await readFile(resolve(process.cwd(), String(args.path)), "utf8");
+    const content = await readFile(resolvePath(process.cwd() , String(args.path)), "utf8");
     if (args.oldText === "") {
     throw new Error("oldText cannot be empty");
     }
@@ -41,7 +41,7 @@ export const editTool: Tool = {
     const newContent = split.join(String(args.newText))
 
 
-    await writeFile(resolve(process.cwd(), String(args.path)), newContent, "utf8");
+    await writeFile(resolvePath(process.cwd() , String(args.path)), newContent, "utf8");
 
     return "the file has been edited successfully" 
 

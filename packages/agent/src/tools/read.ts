@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { Tool } from "./types.js";
+import { resolvePath } from "../utils/path-checks.ts";
 
 
 
@@ -18,6 +18,6 @@ export const readTool: Tool = {
     required: ["path"],
   },
   async execute(args) {
-    return readFile(resolve(process.cwd(), String(args.path)), "utf8");
+    return readFile(resolvePath(process.cwd() , String(args.path)), "utf8");
   },
 };
