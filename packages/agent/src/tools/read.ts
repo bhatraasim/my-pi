@@ -18,6 +18,6 @@ export const readTool: Tool = {
     required: ["path"],
   },
   async execute(args) {
-    return readFile(resolvePath(process.cwd() , String(args.path)), "utf8");
+    return readFile( await resolvePath(process.cwd() , String(args.path)), "utf8");
   },
 };

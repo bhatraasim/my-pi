@@ -1,19 +1,27 @@
-import { resolve , relative , sep} from "node:path";
-export function resolvePath(root:string, target:string) {
+import { realpath } from "node:fs/promises";
+import { relative, resolve, sep } from "node:path";
 
-    const rootResolve = resolve(root)
-    const targetResolve = resolve(root, String(target))
 
-    const relativePath = relative(rootResolve, targetResolve);
+export async function resolvePath(root:string, target:string) {
 
-   if( relativePath === ".." ||  relativePath.startsWith(`..${sep}`) || relativePath.startsWith(sep) ){
-    throw new Error(` the path ${target} is outside the project folder and that only files inside it can be used`);
-   }
-   
-  
+    const rootReal = await realpath(root);
 
-  return  targetResolve
+    const targetReal = await realpath(resolve(rootReal, target));
+
+    const relativePath = relative(rootReal, targetReal);
+
+    if (
+        relativePath === ".." ||
+        relativePath.startsWith(`..${sep}`) ||
+        relativePath.startsWith(sep)
+    ) {
+       throw new Error(` the path ${target} is outside the project folder and that only files inside it can be used`);
+    }
+
+    return targetReal;
 }
+
+
 
 
 

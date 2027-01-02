@@ -27,7 +27,7 @@ export const editTool: Tool = {
   },
   async execute(args) {
 
-    const content = await readFile(resolvePath(process.cwd() , String(args.path)), "utf8");
+    const content = await readFile(await resolvePath(process.cwd() , String(args.path)), "utf8");
     if (args.oldText === "") {
     throw new Error("oldText cannot be empty");
     }
@@ -41,7 +41,7 @@ export const editTool: Tool = {
     const newContent = split.join(String(args.newText))
 
 
-    await writeFile(resolvePath(process.cwd() , String(args.path)), newContent, "utf8");
+    await writeFile(await resolvePath(process.cwd() , String(args.path)), newContent, "utf8");
 
     return "the file has been edited successfully" 
 
